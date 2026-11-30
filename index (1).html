@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Luminous Celestial Sanctuary | Personal Portfolio &amp; CS Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg-base: #fbf9fc;
+    --bg-surface: rgba(255, 255, 255, 0.72);
+    --bg-surface-strong: rgba(255, 255, 255, 0.92);
+    --text-primary: #1e1b2e;
+    --text-secondary: #534d6b;
+    --accent-1: #9b87f5;
+    --accent-2: #f4a2b8;
+    --accent-3: #7ec8c2;
+    --gold: #c9a25e;
+    --border-soft: rgba(155, 135, 245, 0.25);
+    --shadow-soft: 0 20px 50px rgba(83, 77, 107, 0.10);
+    --glow: 0 0 35px rgba(155, 135, 245, 0.28);
+  }
+
+  [data-theme="kashmir"] {
+    --bg-base: #f6fbf9;
+    --bg-surface: rgba(255, 255, 255, 0.74);
+    --bg-surface-strong: rgba(255, 255, 255, 0.94);
+    --text-primary: #142b27;
+    --text-secondary: #3f635c;
+    --accent-1: #4fb3a2;
+    --accent-2: #95d5b2;
+    --accent-3: #8ecae6;
+    --gold: #bfa054;
+    --border-soft: rgba(79, 179, 162, 0.26);
+    --shadow-soft: 0 20px 50px rgba(20, 43, 39, 0.09);
+    --glow: 0 0 35px rgba(79, 179, 162, 0.28);
+  }
+
+  [data-theme="rose"] {
+    --bg-base: #fdf8f9;
+    --bg-surface: rgba(255, 255, 255, 0.74);
+    --bg-surface-strong: rgba(255, 255, 255, 0.94);
+    --text-primary: #2d1b24;
+    --text-secondary: #6b4958;
+    --accent-1: #e07a9b;
+    --accent-2: #f2b5a7;
+    --accent-3: #d8b4e2;
+    --gold: #c69c53;
+    --border-soft: rgba(224, 122, 155, 0.26);
+    --shadow-soft: 0 20px 50px rgba(45, 27, 36, 0.09);
+    --glow: 0 0 35px rgba(224, 122, 155, 0.28);
+  }
+
+  [data-theme="twilight"] {
+    --bg-base: #151324;
+    --bg-surface: rgba(29, 26, 48, 0.74);
+    --bg-surface-strong: rgba(34, 30, 56, 0.94);
+    --text-primary: #f5f2ff;
+    --text-secondary: #c5bedf;
+    --accent-1: #b8a4ff;
+    --accent-2: #f5a9c4;
+    --accent-3: #8be0d6;
+    --gold: #e2be79;
+    --border-soft: rgba(184, 164, 255, 0.26);
+    --shadow-soft: 0 24px 60px rgba(5, 4, 14, 0.45);
+    --glow: 0 0 40px rgba(184, 164, 255, 0.28);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    transition: background 0.6s ease, color 0.6s ease;
+  }
+
+  #webgl-canvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+  }
+
+  .ambient-orbs {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.48;
+    animation: floatOrb 18s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 42vw; height: 42vw; top: -10%; left: -8%; background: var(--accent-1); }
+  .orb-2 { width: 38vw; height: 38vw; bottom: -12%; right: -6%; background: var(--accent-2); animation-delay: -6s; }
+  .orb-3 { width: 30vw; height: 30vw; top: 38%; left: 36%; background: var(--accent-3); animation-delay: -12s; }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, -35px) scale(1.12); }
+  }
+
+  /* 12-Petal Origami Lotus Opening Gate */
+  #lotus-gate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at center, #ffffff 0%, #f3eefc 55%, #e8dff9 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s;
+  }
+  #lotus-gate.opened { opacity: 0; visibility: hidden; pointer-events: none; }
+  .astrolabe-ring {
+    width: 240px; height: 240px; border-radius: 50%;
+    border: 1.5px solid rgba(201, 162, 94, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; box-shadow: 0 0 60px rgba(155, 135, 245, 0.35);
+    animation: spinSlow 14s linear infinite;
+  }
+  .astrolabe-ring::before {
+    content: ""; position: absolute; inset: 14px; border-radius: 50%;
+    border: 1px dashed rgba(155, 135, 245, 0.65);
+  }
+  .lotus-core {
+    text-align: center; animation: pulseCore 2.2s ease-in-out infinite;
+  }
+  .lotus-monogram {
+    font-family: 'Cinzel', serif; font-size: 2.2rem; font-weight: 700;
+    color: #2b2347; letter-spacing: 0.18em;
+  }
+  .gate-telemetry {
+    margin-top: 28px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; letter-spacing: 0.22em; color: #5b507a;
+    text-align: center; padding: 0 16px;
+  }
+  .gate-progress {
+    width: 220px; height: 2px; background: rgba(155, 135, 245, 0.22);
+    margin-top: 14px; overflow: hidden; border-radius: 2px;
+  }
+  .gate-progress-bar {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #9b87f5, #c9a25e, #f4a2b8);
+    animation: fillGate 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes fillGate { to { width: 100%; } }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  @keyframes pulseCore { 0%, 100% { transform: scale(0.97); } 50% { transform: scale(1.03); } }
+
+  /* Top Command Bar */
+  header.command-bar {
+    position: sticky; top: 14px; z-index: 100;
+    max-width: 1240px; margin: 14px auto 0; padding: 12px 22px;
+    background: var(--bg-surface); backdrop-filter: blur(22px);
+    border: 1px solid var(--border-soft); border-radius: 999px;
+    box-shadow: var(--shadow-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand-crest {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.1em;
+  }
+  .brand-crest span.dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-1), var(--gold));
+    box-shadow: 0 0 12px var(--accent-1);
+  }
+  nav.chapter-pills {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+  }
+  .nav-pill {
+    border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  .nav-pill:hover { color: var(--text-primary); background: rgba(155, 135, 245, 0.12); }
+  .nav-pill.active {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #ffffff; box-shadow: 0 6px 18px rgba(155, 135, 245, 0.35);
+  }
+  .hud-controls { display: flex; align-items: center; gap: 8px; }
+  .theme-dot {
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: transform 0.25s;
+  }
+  .theme-dot:hover { transform: scale(1.2); }
+  .btn-mini {
+    border: 1px solid var(--border-soft); background: var(--bg-surface-strong);
+    color: var(--text-primary); padding: 6px 12px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: all 0.25s;
+  }
+  .btn-mini:hover { border-color: var(--accent-1); transform: translateY(-1px); }
+
+  /* Main Container & Chapters */
+  main.sanctuary-stage {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 28px auto 70px; padding: 0 20px;
+  }
+  .chapter-view {
+    display: none; animation: chapterReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .chapter-view.active { display: block; }
+  @keyframes chapterReveal {
+    from { opacity: 0; transform: translateY(22px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .section-header {
+    text-align: center; max-width: 740px; margin: 0 auto 34px;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.76rem;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 8px; display: block;
+  }
+  h1, h2 {
+    font-family: 'Cormorant Garamond', serif; font-weight: 700; line-height: 1.15;
+  }
+  h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); }
+  h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
+  .subtitle {
+    margin-top: 12px; color: var(--text-secondary); font-size: 1rem; line-height: 1.65;
+  }
+
+  /* Glass Cards */
+  .glass-card {
+    background: var(--bg-surface); backdrop-filter: blur(20px);
+    border: 1px solid var(--border-soft); border-radius: 24px;
+    padding: 26px; box-shadow: var(--shadow-soft);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s;
+  }
+  .glass-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-1);
+    box-shadow: var(--shadow-soft), var(--glow);
+  }
+
+  /* Hero Symmetrical Dual-Wing */
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 22px; align-items: stretch;
+  }
+  @media (max-width: 920px) {
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+  .hero-center {
+    text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 36px 28px;
+  }
+  .crest-emblem {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: #fff;
+    box-shadow: 0 12px 30px rgba(155, 135, 245, 0.38);
+    margin-bottom: 18px; position: relative;
+  }
+  .crest-emblem::after {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+    border: 1.5px solid var(--gold); animation: spinSlow 18s linear infinite;
+  }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff; border: none; padding: 12px 24px; border-radius: 999px;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(155, 135, 245, 0.32); transition: transform 0.25s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-outline {
+    background: var(--bg-surface-strong); color: var(--text-primary);
+    border: 1px solid var(--border-soft); padding: 12px 22px; border-radius: 999px;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.25s;
+  }
+  .btn-outline:hover { border-color: var(--accent-1); }
+
+  .stat-pill {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 16px; border-radius: 14px; background: var(--bg-surface-strong);
+    border: 1px solid var(--border-soft); margin-bottom: 12px;
+  }
+  .stat-pill:last-child { margin-bottom: 0; }
+  .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+  .stat-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.92rem; }
+
+  /* Grids */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  @media (max-width: 880px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Identity Cards */
+  .id-card { cursor: pointer; text-align: center; position: relative; }
+  .id-icon {
+    width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 14px;
+    background: linear-gradient(135deg, rgba(155,135,245,0.18), rgba(244,162,184,0.18));
+    display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+  }
+  .id-key {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+    text-transform: uppercase; letter-spacing: 0.16em; color: var(--text-secondary);
+  }
+  .id-value { font-size: 1.18rem; font-weight: 700; margin-top: 6px; word-break: break-word; }
+  .click-hint {
+    display: inline-block; margin-top: 10px; font-size: 0.75rem; color: var(--accent-1); font-weight: 600;
+  }
+
+  /* Academic Cards */
+  .grade-badge {
+    display: inline-block; padding: 5px 14px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--gold), #e4c37d);
+    color: #fff; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  /* Interests Gallery */
+  .interest-img {
+    width: 100%; height: 190px; object-fit: cover; border-radius: 16px; margin-bottom: 16px;
+    transition: transform 0.5s ease;
+  }
+  .glass-card:hover .interest-img { transform: scale(1.03); }
+
+  /* Skills */
+  .skill-row { margin-bottom: 16px; }
+  .skill-meta { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+  .skill-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(155, 135, 245, 0.16); overflow: hidden; }
+  .skill-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* CS Lab Interactive Widgets */
+  .cs-tabs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .cs-tab {
+    padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border-soft);
+    background: var(--bg-surface-strong); color: var(--text-primary);
+    font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.25s;
+  }
+  .cs-tab.active {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+    color: #fff; border-color: transparent;
+  }
+  .cs-panel { display: none; }
+  .cs-panel.active { display: block; animation: chapterReveal 0.4s ease; }
+
+  .field-group { margin-bottom: 14px; }
+  .field-group label {
+    display: block; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;
+  }
+  .cs-input {
+    width: 100%; padding: 12px 15px; border-radius: 12px;
+    border: 1px solid var(--border-soft); background: var(--bg-surface-strong);
+    color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;
+  }
+  .cs-input:focus { outline: none; border-color: var(--accent-1); }
+
+  /* Calculator Grid */
+  .calc-display {
+    background: var(--bg-surface-strong); border: 1px solid var(--border-soft);
+    border-radius: 16px; padding: 16px; text-align: right; margin-bottom: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .calc-expr { font-size: 0.82rem; color: var(--text-secondary); min-height: 20px; }
+  .calc-main { font-size: 1.9rem; font-weight: 700; margin-top: 4px; overflow-x: auto; }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  .calc-btn {
+    padding: 13px; border-radius: 12px; border: 1px solid var(--border-soft);
+    background: var(--bg-surface-strong); color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .calc-btn:hover { background: rgba(155, 135, 245, 0.16); }
+  .calc-btn.op { color: var(--accent-1); font-weight: 700; }
+  .calc-btn.eq {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff; border: none;
+  }
+
+  /* Modal Pop-Up System */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(20, 17, 36, 0.55); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box {
+    max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto;
+    background: var(--bg-surface-strong); border: 1px solid var(--border-soft);
+    border-radius: 28px; padding: 32px; box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+    position: relative; animation: popScale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes popScale { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-close {
+    position: absolute; top: 18px; right: 18px; width: 36px; height: 36px;
+    border-radius: 50%; border: 1px solid var(--border-soft); background: var(--bg-surface);
+    color: var(--text-primary); font-size: 1.1rem; cursor: pointer;
+  }
+  .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  .gallery-grid img { width: 100%; height: 150px; object-fit: cover; border-radius: 14px; }
+
+  footer {
+    position: relative; z-index: 10; text-align: center;
+    padding: 24px; color: var(--text-secondary); font-size: 0.84rem;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Opening Lotus & Astrolabe Gate -->
+  <div id="lotus-gate">
+    <div class="astrolabe-ring">
+      <div class="lotus-core">
+        <div class="lotus-monogram" id="gate-initials">AU</div>
+        <div style="font-size:0.72rem; letter-spacing:0.2em; color:#7c6fa0; margin-top:4px;">SANCTUARY</div>
+      </div>
+    </div>
+    <div class="gate-telemetry">ILLUMINATING SANCTUARY // 24 MAY 2007 // AZAD JAMMU &amp; KASHMIR</div>
+    <div class="gate-progress"><div class="gate-progress-bar"></div></div>
+  </div>
+
+  <!-- Three.js 3D Background + Soft Pastel Aura Orbs -->
+  <canvas id="webgl-canvas"></canvas>
+  <div class="ambient-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Command Bar -->
+  <header class="command-bar">
+    <div class="brand-crest">
+      <span class="dot"></span>
+      <span id="nav-brand-name">CELESTIAL DOSSIER</span>
+    </div>
+
+    <nav class="chapter-pills">
+      <button class="nav-pill active" data-target="ch-overture">01. Overture</button>
+      <button class="nav-pill" data-target="ch-identity">02. Identity</button>
+      <button class="nav-pill" data-target="ch-academics">03. Academics</button>
+      <button class="nav-pill" data-target="ch-passions">04. Passions</button>
+      <button class="nav-pill" data-target="ch-skills">05. Skills</button>
+      <button class="nav-pill" data-target="ch-cslab">06. CS Lab &amp; Projects</button>
+      <button class="nav-pill" data-target="ch-connect">07. Connect</button>
+    </nav>
+
+    <div class="hud-controls">
+      <span class="theme-dot" style="background:#9b87f5;" title="Pearl Lavender" onclick="setTheme('')"></span>
+      <span class="theme-dot" style="background:#4fb3a2;" title="Kashmir Mist" onclick="setTheme('kashmir')"></span>
+      <span class="theme-dot" style="background:#e07a9b;" title="Rose Champagne" onclick="setTheme('rose')"></span>
+      <span class="theme-dot" style="background:#1e1b2e;" title="Velvet Twilight" onclick="setTheme('twilight')"></span>
+      <button class="btn-mini" onclick="replayGate()">Replay Gate</button>
+    </div>
+  </header>
+
+  <main class="sanctuary-stage">
+
+    <!-- 01. OVERTURE -->
+    <section id="ch-overture" class="chapter-view active">
+      <div class="section-header">
+        <span class="eyebrow">Chapter I // Personal Introduction &amp; Sanctuary</span>
+        <h1>Where Academic Precision Meets Creative Grace</h1>
+        <p class="subtitle">Welcome to my interactive digital sanctuary—a symmetrical chronicle of my journey from the scenic valleys of Azad Jammu &amp; Kashmir to Computer Science &amp; creative innovation.</p>
+      </div>
+
+      <div class="hero-grid">
+        <!-- Left Wing -->
+        <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="eyebrow">Origin &amp; Heritage</span>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.6rem; margin-bottom:10px;">Rooted in Kashmir, Driven by Curiosity</h3>
+            <p style="color:var(--text-secondary); font-size:0.92rem; line-height:1.65;">
+              Born on <strong>24 May 2007</strong>, I am a proud Pakistani scholar residing in <strong>Azad Jammu &amp; Kashmir</strong>, guided by faith in <strong>Islam</strong>, disciplined problem-solving, and artistic expression.
+            </p>
+          </div>
+          <div style="margin-top:20px;">
+            <div class="stat-pill"><span class="stat-label">Live Days Lived</span><span class="stat-val" id="live-days">—</span></div>
+            <div class="stat-pill"><span class="stat-label">Academic Standing</span><span class="stat-val">Dual Grade A1</span></div>
+          </div>
+        </div>
+
+        <!-- Center Emblem -->
+        <div class="glass-card hero-center">
+          <div class="crest-emblem" id="hero-initials">AU</div>
+          <span class="eyebrow">Scholar &amp; Creator Portfolio</span>
+          <h2 id="hero-display-name" style="font-size:2.3rem;">Emerging CS Scholar</h2>
+          <p style="color:var(--text-secondary); font-size:0.94rem; margin-top:10px; line-height:1.6;">
+            Matriculation (Grade A1) &bull; Intermediate (Grade A1) &bull; Air University Student &bull; Explorer, Photographer &amp; Artisan Baker
+          </p>
+          <div class="cta-row">
+            <button class="btn-primary" onclick="openNameModal()">Personalize Name</button>
+            <button class="btn-outline" onclick="switchChapter('ch-cslab')">Launch CS Projects</button>
+          </div>
+        </div>
+
+        <!-- Right Wing -->
+        <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="eyebrow">Academic &amp; Technical Focus</span>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.6rem; margin-bottom:10px;">Logic, Office Mastery &amp; Design</h3>
+            <p style="color:var(--text-secondary); font-size:0.92rem; line-height:1.65;">
+              Combining analytical problem-solving and foundational Computer Science projects with fluency in <strong>MS Word</strong>, <strong>MS Excel</strong>, and structured communication.
+            </p>
+          </div>
+          <div style="margin-top:20px;">
+            <div class="stat-pill"><span class="stat-label">University Email</span><span class="stat-val" style="font-size:0.78rem;">2605325@students.au.edu.pk</span></div>
+            <div class="stat-pill"><span class="stat-label">Local PKT Time</span><span class="stat-val" id="pkt-clock">—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. IDENTITY -->
+    <section id="ch-identity" class="chapter-view">
+      <div class="section-header">
+        <span class="eyebrow">Chapter II // Personal Dossier</span>
+        <h2>Verified Personal Identity Matrix</h2>
+        <p class="subtitle">Click any card to open a detailed personal reflection pop-up modal.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass-card id-card" onclick="openInfoModal('Date of Birth', '24 May 2007', 'Born on 24 May 2007—marking the beginning of a journey dedicated to continuous learning, resilience, and thoughtful curiosity.')">
+          <div class="id-icon">✦</div>
+          <div class="id-key">Date of Birth</div>
+          <div class="id-value">24 May 2007</div>
+          <span class="click-hint">Inspect Dossier &rarr;</span>
+        </div>
+
+        <div class="glass-card id-card" onclick="openInfoModal('Faith &amp; Values', 'Islam', 'Guided by the timeless principles of Islam—integrity, gratitude, compassion, and the pursuit of beneficial knowledge.')">
+          <div class="id-icon">☪</div>
+          <div class="id-key">Religion</div>
+          <div class="id-value">Islam</div>
+          <span class="click-hint">Inspect Dossier &rarr;</span>
+        </div>
+
+        <div class="glass-card id-card" onclick="openInfoModal('Residence', 'Azad Jammu &amp; Kashmir', 'Surrounded by emerald mountains, serene rivers, and misty valleys that inspire my love for photography and travel.')">
+          <div class="id-icon">⛰</div>
+          <div class="id-key">Resident Of</div>
+          <div class="id-value">Azad Jammu &amp; Kashmir</div>
+          <span class="click-hint">Inspect Dossier &rarr;</span>
+        </div>
+
+        <div class="glass-card id-card" onclick="openInfoModal('Nationality', 'Pakistani', 'Proudly representing Pakistan as a dedicated young female scholar contributing to technology and academic excellence.')">
+          <div class="id-icon">◈</div>
+          <div class="id-key">Nationality</div>
+          <div class="id-value">Pakistani</div>
+          <span class="click-hint">Inspect Dossier &rarr;</span>
+        </div>
+
+        <div class="glass-card id-card" onclick="openInfoModal('Gender', 'Female', 'Advocating for women in STEM, creative arts, and analytical leadership through consistent academic distinction.')">
+          <div class="id-icon">♀</div>
+          <div class="id-key">Gender</div>
+          <div class="id-value">Female</div>
+          <span class="click-hint">Inspect Dossier &rarr;</span>
+        </div>
+
+        <div class="glass-card id-card" onclick="copyEmail()">
+          <div class="id-icon">✉</div>
+          <div class="id-key">Official Academic Email</div>
+          <div class="id-value" style="font-size:0.96rem;">2605325@students.au.edu.pk</div>
+          <span class="click-hint" id="copy-hint">Click to Copy Email &rarr;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. ACADEMICS -->
+    <section id="ch-academics" class="chapter-view">
+      <div class="section-header">
+        <span class="eyebrow">Chapter III // Academic Chronicle</span>
+        <h2>Scholastic Milestones &amp; Distinctions</h2>
+        <p class="subtitle">Consistent A1 academic excellence across secondary and higher secondary milestones, advancing into university studies.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass-card">
+          <span class="grade-badge">GRADE A1 DISTINCTION</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.7rem;">Matriculation (SSC)</h3>
+          <p style="color:var(--text-secondary); font-size:0.92rem; margin:10px 0 16px; line-height:1.6;">
+            Completed Secondary School Certificate with top-tier <strong>Grade A1</strong> honors, demonstrating strong foundations in Science and Mathematics.
+          </p>
+          <div class="stat-pill"><span class="stat-label">Board Marks</span><span class="stat-val" id="matric-marks-display">Grade A1 (Top Tier)</span></div>
+          <button class="btn-outline" style="width:100%; margin-top:12px;" onclick="openMarksModal()">Add / Edit Exact Marks</button>
+        </div>
+
+        <div class="glass-card">
+          <span class="grade-badge">GRADE A1 DISTINCTION</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.7rem;">Intermediate (HSSC)</h3>
+          <p style="color:var(--text-secondary); font-size:0.92rem; margin:10px 0 16px; line-height:1.6;">
+            Achieved consecutive <strong>Grade A1</strong> distinction in Higher Secondary examinations, strengthening analytical reasoning and quantitative problem solving.
+          </p>
+          <div class="stat-pill"><span class="stat-label">Board Marks</span><span class="stat-val" id="inter-marks-display">Grade A1 (Top Tier)</span></div>
+          <button class="btn-outline" style="width:100%; margin-top:12px;" onclick="openMarksModal()">Add / Edit Exact Marks</button>
+        </div>
+
+        <div class="glass-card">
+          <span class="grade-badge">HIGHER EDUCATION</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.7rem;">Air University</h3>
+          <p style="color:var(--text-secondary); font-size:0.92rem; margin:10px 0 16px; line-height:1.6;">
+            Pursuing undergraduate excellence, building foundational Computer Science projects, computational logic, and digital productivity workflows.
+          </p>
+          <div class="stat-pill"><span class="stat-label">Student ID</span><span class="stat-val">2605325</span></div>
+          <button class="btn-outline" style="width:100%; margin-top:12px;" onclick="openInfoModal('Air University Dossier', 'Student ID: 2605325', 'Active undergraduate scholar registered under 2605325@students.au.edu.pk, focusing on foundational programming, logic systems, and analytical excellence.')">View Transcript Summary</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. PASSIONS -->
+    <section id="ch-passions" class="chapter-view">
+      <div class="section-header">
+        <span class="eyebrow">Chapter IV // Passion Atelier</span>
+        <h2>Personal Interests &amp; Creative Galleries</h2>
+        <p class="subtitle">Click any pavilion below to explore a curated 4-photo visual exhibition pop-up.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass-card" style="cursor:pointer;" onclick="openGallery('travelling')">
+          <img class="interest-img" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="Travelling">
+          <span class="eyebrow">01 // Exploration</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.65rem;">Travelling</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin:8px 0 12px; line-height:1.6;">
+            Discovering misty mountain passes, serene lakes, and cultural heritage across northern valleys and beyond.
+          </p>
+          <span class="click-hint">Open 4-Photo Exhibition &rarr;</span>
+        </div>
+
+        <div class="glass-card" style="cursor:pointer;" onclick="openGallery('photography')">
+          <img class="interest-img" src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80" alt="Photography">
+          <span class="eyebrow">02 // Visual Framing</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.65rem;">Photography</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin:8px 0 12px; line-height:1.6;">
+            Capturing golden-hour light, symmetry in nature, candid textures, and quiet moments through an artistic lens.
+          </p>
+          <span class="click-hint">Open 4-Photo Exhibition &rarr;</span>
+        </div>
+
+        <div class="glass-card" style="cursor:pointer;" onclick="openGallery('baking')">
+          <img class="interest-img" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80" alt="Baking">
+          <span class="eyebrow">03 // Culinary Art</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.65rem;">Baking</h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin:8px 0 12px; line-height:1.6;">
+            Blending exact measurements with warm creativity—from delicate pastries and artisan cakes to festive desserts.
+          </p>
+          <span class="click-hint">Open 4-Photo Exhibition &rarr;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. SKILLS -->
+    <section id="ch-skills" class="chapter-view">
+      <div class="section-header">
+        <span class="eyebrow">Chapter V // Core Competencies</span>
+        <h2>Analytical, Office &amp; Creative Skills</h2>
+        <p class="subtitle">A balanced command of digital productivity suites, structured problem-solving, and aesthetic craft.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card">
+          <span class="eyebrow">Office &amp; Analytical Suite</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.65rem; margin-bottom:18px;">Technical &amp; Productivity Mastery</h3>
+
+          <div class="skill-row">
+            <div class="skill-meta"><span>Microsoft Word (Documentation &amp; Formatting)</span><span>96%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:96%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span>Microsoft Excel (Formulas, Data &amp; Analysis)</span><span>92%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:92%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span>Problem-Solving &amp; Analytical Thinking</span><span>95%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:95%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span>Foundational Programming &amp; Number Systems</span><span>88%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:88%;"></div></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <span class="eyebrow">Communication &amp; Creative Craft</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.65rem; margin-bottom:18px;">Presentation &amp; Aesthetic Precision</h3>
+
+          <div class="skill-row">
+            <div class="skill-meta"><span>MS PowerPoint &amp; Visual Storytelling</span><span>94%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:94%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span>Visual Composition &amp; Photography</span><span>93%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:93%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span>Precision &amp; Recipe Formulation (Baking)</span><span>95%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:95%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span>Time Management &amp; Academic Research</span><span>96%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width:96%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. CS LAB & PROJECTS -->
+    <section id="ch-cslab" class="chapter-view">
+      <div class="section-header">
+        <span class="eyebrow">Chapter VI // Interactive Computer Science Lab</span>
+        <h2>Live Runnable CS Projects</h2>
+        <p class="subtitle">Test my interactive Computer Science mini-applications directly inside the browser.</p>
+      </div>
+
+      <div class="cs-tabs">
+        <button class="cs-tab active" onclick="openCsTab('tab-base', this)">01. Multi-Base Number Converter</button>
+        <button class="cs-tab" onclick="openCsTab('tab-calc', this)">02. Scientific Calculator</button>
+        <button class="cs-tab" onclick="openCsTab('tab-gpa', this)">03. Academic Grade &amp; GPA Evaluator</button>
+        <button class="cs-tab" onclick="openCsTab('tab-pass', this)">04. Password Entropy Analyzer</button>
+      </div>
+
+      <!-- Tool 1: Base Converter -->
+      <div id="tab-base" class="cs-panel active">
+        <div class="glass-card" style="max-width:760px; margin:0 auto;">
+          <span class="eyebrow">Project 01 // Digital Logic &amp; Number Systems</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; margin-bottom:14px;">Real-Time Binary, Decimal, Hex &amp; Octal Converter</h3>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Decimal (Base 10)</label>
+              <input class="cs-input" id="base-dec" value="24" oninput="convertFromBase('dec')" placeholder="Enter Decimal">
+            </div>
+            <div class="field-group">
+              <label>Binary (Base 2)</label>
+              <input class="cs-input" id="base-bin" value="11000" oninput="convertFromBase('bin')" placeholder="Enter Binary">
+            </div>
+            <div class="field-group">
+              <label>Hexadecimal (Base 16)</label>
+              <input class="cs-input" id="base-hex" value="18" oninput="convertFromBase('hex')" placeholder="Enter Hex">
+            </div>
+            <div class="field-group">
+              <label>Octal (Base 8)</label>
+              <input class="cs-input" id="base-oct" value="30" oninput="convertFromBase('oct')" placeholder="Enter Octal">
+            </div>
+          </div>
+          <div class="stat-pill" style="margin-top:10px;">
+            <span class="stat-label">4-Bit Grouped Binary</span>
+            <span class="stat-val" id="base-grouped">0001 1000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 2: Calculator -->
+      <div id="tab-calc" class="cs-panel">
+        <div class="glass-card" style="max-width:440px; margin:0 auto;">
+          <span class="eyebrow">Project 02 // Arithmetic &amp; Trig Engine</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.65rem; margin-bottom:14px;">Scientific Calculator</h3>
+          <div class="calc-display">
+            <div class="calc-expr" id="calc-expr">Ready</div>
+            <div class="calc-main" id="calc-main">0</div>
+          </div>
+          <div class="calc-keys">
+            <button class="calc-btn op" onclick="calcClear()">AC</button>
+            <button class="calc-btn op" onclick="calcFunc('sqrt')">&radic;x</button>
+            <button class="calc-btn op" onclick="calcFunc('sq')">x&sup2;</button>
+            <button class="calc-btn op" onclick="calcInput('/')">/</button>
+
+            <button class="calc-btn" onclick="calcInput('7')">7</button>
+            <button class="calc-btn" onclick="calcInput('8')">8</button>
+            <button class="calc-btn" onclick="calcInput('9')">9</button>
+            <button class="calc-btn op" onclick="calcInput('*')">&times;</button>
+
+            <button class="calc-btn" onclick="calcInput('4')">4</button>
+            <button class="calc-btn" onclick="calcInput('5')">5</button>
+            <button class="calc-btn" onclick="calcInput('6')">6</button>
+            <button class="calc-btn op" onclick="calcInput('-')">-</button>
+
+            <button class="calc-btn" onclick="calcInput('1')">1</button>
+            <button class="calc-btn" onclick="calcInput('2')">2</button>
+            <button class="calc-btn" onclick="calcInput('3')">3</button>
+            <button class="calc-btn op" onclick="calcInput('+')">+</button>
+
+            <button class="calc-btn op" onclick="calcFunc('sin')">sin</button>
+            <button class="calc-btn" onclick="calcInput('0')">0</button>
+            <button class="calc-btn" onclick="calcInput('.')">.</button>
+            <button class="calc-btn eq" onclick="calcEval()">=</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 3: GPA Evaluator -->
+      <div id="tab-gpa" class="cs-panel">
+        <div class="glass-card" style="max-width:640px; margin:0 auto;">
+          <span class="eyebrow">Project 03 // Academic Utility</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; margin-bottom:14px;">Board Percentage &amp; 4.0 GPA Calculator</h3>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Obtained Marks</label>
+              <input class="cs-input" type="number" id="gpa-obt" value="990" oninput="evalGrade()">
+            </div>
+            <div class="field-group">
+              <label>Total Marks</label>
+              <input class="cs-input" type="number" id="gpa-tot" value="1100" oninput="evalGrade()">
+            </div>
+          </div>
+          <div class="stat-pill"><span class="stat-label">Calculated Percentage</span><span class="stat-val" id="gpa-pct">90.00%</span></div>
+          <div class="stat-pill"><span class="stat-label">Board Grade Standing</span><span class="stat-val" id="gpa-grade">Grade A1 (Exceptional)</span></div>
+          <div class="stat-pill"><span class="stat-label">Estimated 4.00 GPA</span><span class="stat-val" id="gpa-val">4.00 / 4.00</span></div>
+        </div>
+      </div>
+
+      <!-- Tool 4: Password Analyzer -->
+      <div id="tab-pass" class="cs-panel">
+        <div class="glass-card" style="max-width:640px; margin:0 auto;">
+          <span class="eyebrow">Project 04 // Cybersecurity Utility</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; margin-bottom:14px;">Password Entropy &amp; Strength Analyzer</h3>
+          <div class="field-group">
+            <label>Test or Generate a Password</label>
+            <input class="cs-input" type="text" id="pass-input" value="Kashmir#2007_AU!" oninput="analyzePass()">
+          </div>
+          <div class="stat-pill"><span class="stat-label">Shannon Bit Entropy</span><span class="stat-val" id="pass-bits">104 bits</span></div>
+          <div class="stat-pill"><span class="stat-label">Security Rating</span><span class="stat-val" id="pass-rating">Cryptographically Strong</span></div>
+          <button class="btn-primary" style="margin-top:12px;" onclick="genPass()">Generate Strong Password</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. CONNECT -->
+    <section id="ch-connect" class="chapter-view">
+      <div class="section-header">
+        <span class="eyebrow">Chapter VII // Executive Summary &amp; Contact</span>
+        <h2>Connect &amp; Download Dossier</h2>
+        <p class="subtitle">Reach out directly via my official university email or open my formatted Executive CV summary.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card">
+          <span class="eyebrow">Direct Academic Channel</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; margin-bottom:12px;">Official Correspondence</h3>
+          <div class="stat-pill"><span class="stat-label">Email</span><span class="stat-val" style="font-size:0.82rem;">2605325@students.au.edu.pk</span></div>
+          <div class="stat-pill"><span class="stat-label">Location</span><span class="stat-val">Azad Jammu &amp; Kashmir, Pakistan</span></div>
+          <div class="stat-pill"><span class="stat-label">Date of Birth</span><span class="stat-val">24 May 2007</span></div>
+          <div class="cta-row" style="justify-content:flex-start;">
+            <button class="btn-primary" onclick="copyEmail()">Copy Email Address</button>
+            <button class="btn-outline" onclick="openCvModal()">View Executive CV</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <span class="eyebrow">Quick Note</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; margin-bottom:12px;">Send a Message</h3>
+          <div class="field-group">
+            <label>Your Name</label>
+            <input class="cs-input" id="msg-name" placeholder="Enter your name">
+          </div>
+          <div class="field-group">
+            <label>Message</label>
+            <input class="cs-input" id="msg-body" placeholder="Write a greeting or academic inquiry...">
+          </div>
+          <button class="btn-primary" onclick="sendMessage()">Compose &amp; Preview Dispatch</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Crafted with Symmetrical Precision &bull; Born 24 May 2007 &bull; Azad Jammu &amp; Kashmir, Pakistan &bull; 2605325@students.au.edu.pk
+  </footer>
+
+  <!-- Universal Modal -->
+  <div class="modal-backdrop" id="universal-modal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="forceCloseModal()">&times;</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+<script>
+  // Opening Gate
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('lotus-gate').classList.add('opened'), 1850);
+    updateChronology();
+    setInterval(updateChronology, 1000);
+    loadSavedProfile();
+    initThreeJS();
+  });
+
+  function replayGate() {
+    const g = document.getElementById('lotus-gate');
+    g.classList.remove('opened');
+    setTimeout(() => g.classList.add('opened'), 1850);
+  }
+
+  // Theme Switcher
+  function setTheme(name) {
+    if (name) document.documentElement.setAttribute('data-theme', name);
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  // Chapter Navigation
+  document.querySelectorAll('.nav-pill').forEach(btn => {
+    btn.addEventListener('click', () => switchChapter(btn.dataset.target));
+  });
+
+  function switchChapter(id) {
+    document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+    document.querySelectorAll('.chapter-view').forEach(sec => sec.classList.toggle('active', sec.id === id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Chronology from 24 May 2007
+  function updateChronology() {
+    const dob = new Date('2007-05-24T00:00:00+05:00');
+    const now = new Date();
+    const diffDays = Math.floor((now - dob) / (1000 * 60 * 60 * 24));
+    document.getElementById('live-days').textContent = diffDays.toLocaleString() + ' Days';
+    document.getElementById('pkt-clock').textContent = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi' }) + ' PKT';
+  }
+
+  // Saved Name & Marks
+  function loadSavedProfile() {
+    const savedName = localStorage.getItem('portfolio_name');
+    if (savedName) applyName(savedName);
+    const mMarks = localStorage.getItem('matric_marks');
+    const iMarks = localStorage.getItem('inter_marks');
+    if (mMarks) document.getElementById('matric-marks-display').textContent = mMarks + ' (Grade A1)';
+    if (iMarks) document.getElementById('inter-marks-display').textContent = iMarks + ' (Grade A1)';
+  }
+
+  function applyName(name) {
+    document.getElementById('hero-display-name').textContent = name;
+    document.getElementById('nav-brand-name').textContent = name.toUpperCase();
+    const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'AU';
+    document.getElementById('hero-initials').textContent = initials;
+    document.getElementById('gate-initials').textContent = initials;
+  }
+
+  // Modals
+  function openModal(html) {
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('universal-modal').classList.add('open');
+  }
+  function closeModal(e) { if (e.target.id === 'universal-modal') forceCloseModal(); }
+  function forceCloseModal() { document.getElementById('universal-modal').classList.remove('open'); }
+
+  function openInfoModal(title, badge, desc) {
+    openModal(`
+      <span class="eyebrow">${badge}</span>
+      <h2 style="font-size:2.1rem; margin:6px 0 14px;">${title}</h2>
+      <p style="color:var(--text-secondary); line-height:1.7; font-size:1rem;">${desc}</p>
+    `);
+  }
+
+  function openNameModal() {
+    const cur = localStorage.getItem('portfolio_name') || '';
+    openModal(`
+      <span class="eyebrow">Personalization</span>
+      <h2 style="font-size:2rem; margin:6px 0 14px;">Set Your Full Name</h2>
+      <p style="color:var(--text-secondary); font-size:0.92rem; margin-bottom:16px;">Your name and monogram crest will update across the entire portfolio and save in your browser.</p>
+      <input class="cs-input" id="input-full-name" value="${cur}" placeholder="e.g., Ayesha Khan">
+      <button class="btn-primary" style="margin-top:16px; width:100%;" onclick="saveName()">Save &amp; Apply</button>
+    `);
+  }
+  function saveName() {
+    const val = document.getElementById('input-full-name').value.trim();
+    if (val) {
+      localStorage.setItem('portfolio_name', val);
+      applyName(val);
+    }
+    forceCloseModal();
+  }
+
+  function openMarksModal() {
+    const m = localStorage.getItem('matric_marks') || '';
+    const i = localStorage.getItem('inter_marks') || '';
+    openModal(`
+      <span class="eyebrow">Academic Records</span>
+      <h2 style="font-size:2rem; margin:6px 0 14px;">Customize Board Marks</h2>
+      <div class="field-group"><label>Matriculation Marks (e.g. 1045 / 1100)</label><input class="cs-input" id="in-matric" value="${m}"></div>
+      <div class="field-group"><label>Intermediate Marks (e.g. 1020 / 1100)</label><input class="cs-input" id="in-inter" value="${i}"></div>
+      <button class="btn-primary" style="width:100%;" onclick="saveMarks()">Update Transcript Cards</button>
+    `);
+  }
+  function saveMarks() {
+    const m = document.getElementById('in-matric').value.trim();
+    const i = document.getElementById('in-inter').value.trim();
+    if (m) { localStorage.setItem('matric_marks', m); document.getElementById('matric-marks-display').textContent = m + ' (Grade A1)'; }
+    if (i) { localStorage.setItem('inter_marks', i); document.getElementById('inter-marks-display').textContent = i + ' (Grade A1)'; }
+    forceCloseModal();
+  }
+
+  const galleries = {
+    travelling: {
+      title: 'Travelling & Mountain Horizons',
+      desc: 'Exploring breathtaking landscapes, alpine valleys, and serene trails across Azad Jammu & Kashmir and beyond.',
+      imgs: [
+        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80'
+      ]
+    },
+    photography: {
+      title: 'Photography & Visual Light',
+      desc: 'Framing natural symmetry, soft morning mist, architectural geometry, and golden-hour reflections.',
+      imgs: [
+        'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1493863641943-9b68992a8d07?auto=format&fit=crop&w=700&q=80'
+      ]
+    },
+    baking: {
+      title: 'Artisan Baking & Patisserie',
+      desc: 'Crafting delicate cakes, pastries, and sweet creations where exact measurements meet warmth and artistry.',
+      imgs: [
+        'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=700&q=80'
+      ]
+    }
+  };
+
+  function openGallery(key) {
+    const g = galleries[key];
+    openModal(`
+      <span class="eyebrow">Passion Atelier Exhibition</span>
+      <h2 style="font-size:2rem; margin:6px 0 10px;">${g.title}</h2>
+      <p style="color:var(--text-secondary); font-size:0.94rem; line-height:1.6;">${g.desc}</p>
+      <div class="gallery-grid">
+        ${g.imgs.map(src => `<img src="${src}" alt="${g.title}">`).join('')}
+      </div>
+    `);
+  }
+
+  function openCvModal() {
+    const name = localStorage.getItem('portfolio_name') || 'Emerging CS Scholar';
+    openModal(`
+      <span class="eyebrow">Curriculum Vitae Summary</span>
+      <h2 style="font-size:2.1rem; margin:6px 0 12px;">${name}</h2>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:14px;">
+        <strong>DOB:</strong> 24 May 2007 &bull; <strong>Religion:</strong> Islam &bull; <strong>Nationality:</strong> Pakistani &bull; <strong>Gender:</strong> Female<br>
+        <strong>Residence:</strong> Azad Jammu &amp; Kashmir &bull; <strong>Email:</strong> 2605325@students.au.edu.pk
+      </p>
+      <div class="stat-pill"><span class="stat-label">Matriculation</span><span class="stat-val">Grade A1</span></div>
+      <div class="stat-pill"><span class="stat-label">Intermediate</span><span class="stat-val">Grade A1</span></div>
+      <div class="stat-pill"><span class="stat-label">University</span><span class="stat-val">Air University (ID: 2605325)</span></div>
+      <div class="stat-pill"><span class="stat-label">Core Skills</span><span class="stat-val" style="font-size:0.78rem;">MS Word, MS Excel, Problem Solving, CS Logic</span></div>
+      <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="window.print()">Print / Save as PDF</button>
+    `);
+  }
+
+  function copyEmail() {
+    navigator.clipboard.writeText('2605325@students.au.edu.pk');
+    const hint = document.getElementById('copy-hint');
+    if (hint) { hint.textContent = 'Copied to Clipboard ✓'; setTimeout(() => hint.textContent = 'Click to Copy Email →', 2000); }
+  }
+
+  function sendMessage() {
+    const n = document.getElementById('msg-name').value.trim() || 'Visitor';
+    const b = document.getElementById('msg-body').value.trim() || 'Hello!';
+    openInfoModal('Message Ready for Dispatch', 'To: 2605325@students.au.edu.pk', `From <strong>${n}</strong>: "${b}"<br><br><a href="mailto:2605325@students.au.edu.pk?subject=Portfolio Inquiry from ${encodeURIComponent(n)}&body=${encodeURIComponent(b)}" class="btn-primary" style="display:inline-block; text-decoration:none;">Open in Mail Client</a>`);
+  }
+
+  // CS Lab Logic
+  function openCsTab(id, btn) {
+    document.querySelectorAll('.cs-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.cs-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  function convertFromBase(src) {
+    const raw = document.getElementById('base-' + src).value.trim();
+    const radices = { dec: 10, bin: 2, hex: 16, oct: 8 };
+    const num = parseInt(raw, radices[src]);
+    if (isNaN(num) || num < 0) return;
+    if (src !== 'dec') document.getElementById('base-dec').value = num.toString(10);
+    if (src !== 'bin') document.getElementById('base-bin').value = num.toString(2);
+    if (src !== 'hex') document.getElementById('base-hex').value = num.toString(16).toUpperCase();
+    if (src !== 'oct') document.getElementById('base-oct').value = num.toString(8);
+    const binStr = num.toString(2);
+    const padded = binStr.padStart(Math.ceil(binStr.length / 4) * 4, '0');
+    document.getElementById('base-grouped').textContent = padded.match(/.{1,4}/g).join(' ');
+  }
+
+  let calcStr = '';
+  function calcInput(ch) {
+    calcStr += ch;
+    document.getElementById('calc-main').textContent = calcStr;
+  }
+  function calcClear() {
+    calcStr = '';
+    document.getElementById('calc-expr').textContent = 'Ready';
+    document.getElementById('calc-main').textContent = '0';
+  }
+  function calcFunc(fn) {
+    const v = parseFloat(calcStr || '0');
+    let res = v;
+    if (fn === 'sqrt') res = Math.sqrt(v);
+    if (fn === 'sq') res = v * v;
+    if (fn === 'sin') res = Math.sin(v * Math.PI / 180);
+    document.getElementById('calc-expr').textContent = `${fn}(${v})`;
+    calcStr = String(Number(res.toFixed(6)));
+    document.getElementById('calc-main').textContent = calcStr;
+  }
+  function calcEval() {
+    try {
+      const expr = calcStr;
+      const res = Function('"use strict";return (' + expr + ')')();
+      document.getElementById('calc-expr').textContent = expr + ' =';
+      calcStr = String(Number(res.toFixed(6)));
+      document.getElementById('calc-main').textContent = calcStr;
+    } catch {
+      document.getElementById('calc-main').textContent = 'Error';
+      calcStr = '';
+    }
+  }
+
+  function evalGrade() {
+    const obt = parseFloat(document.getElementById('gpa-obt').value) || 0;
+    const tot = parseFloat(document.getElementById('gpa-tot').value) || 1;
+    const pct = Math.min(100, Math.max(0, (obt / tot) * 100));
+    document.getElementById('gpa-pct').textContent = pct.toFixed(2) + '%';
+    let grade = 'Grade C', gpa = 2.5;
+    if (pct >= 80) { grade = 'Grade A1 (Exceptional)'; gpa = 4.0; }
+    else if (pct >= 70) { grade = 'Grade A (Distinction)'; gpa = 3.7; }
+    else if (pct >= 60) { grade = 'Grade B (First Division)'; gpa = 3.2; }
+    document.getElementById('gpa-grade').textContent = grade;
+    document.getElementById('gpa-val').textContent = gpa.toFixed(2) + ' / 4.00';
+  }
+
+  function analyzePass() {
+    const p = document.getElementById('pass-input').value;
+    let pool = 0;
+    if (/[a-z]/.test(p)) pool += 26;
+    if (/[A-Z]/.test(p)) pool += 26;
+    if (/[0-9]/.test(p)) pool += 10;
+    if (/[^a-zA-Z0-9]/.test(p)) pool += 32;
+    const bits = Math.round(p.length * Math.log2(pool || 1));
+    document.getElementById('pass-bits').textContent = bits + ' bits';
+    document.getElementById('pass-rating').textContent = bits >= 80 ? 'Cryptographically Strong' : bits >= 50 ? 'Moderate' : 'Weak';
+  }
+  function genPass() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+    let out = '';
+    for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('pass-input').value = out;
+    analyzePass();
+  }
+
+  // Three.js 3D Prismatic Crystal Observatory
+  function initThreeJS() {
+    if (typeof THREE === 'undefined') return;
+    const canvas = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 7;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const crystalGeo = new THREE.IcosahedronGeometry(1.45, 0);
+    const crystalMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd8c8ff, roughness: 0.15, metalness: 0.1,
+      wireframe: true, transparent: true, opacity: 0.35
+    });
+    const crystal = new THREE.Mesh(crystalGeo, crystalMat);
+    scene.add(crystal);
+
+    const ringGeo = new THREE.TorusGeometry(2.3, 0.015, 16, 100);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a25e, transparent: true, opacity: 0.45 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI / 3;
+    scene.add(ring);
+
+    const pGeo = new THREE.BufferGeometry();
+    const count = 320;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 16;
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pMat = new THREE.PointsMaterial({ size: 0.045, color: 0x9b87f5, transparent: true, opacity: 0.55 });
+    const stars = new THREE.Points(pGeo, pMat);
+    scene.add(stars);
+
+    let mx = 0, my = 0;
+    window.addEventListener('mousemove', e => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+      my = (e.clientY / window.innerHeight - 0.5) * 0.6;
+    });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      crystal.rotation.y += 0.004;
+      crystal.rotation.x += 0.002;
+      ring.rotation.z += 0.003;
+      stars.rotation.y -= 0.0008;
+      camera.position.x += (mx - camera.position.x) * 0.04;
+      camera.position.y += (-my - camera.position.y) * 0.04;
+      camera.lookAt(scene.position);
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+</script>
+</body>
+</html>
